@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" width="520" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">Plant cell diagram</title>
+  <desc id="desc">A simplified plant cell with four parts marked A, B, C and D.</desc>
+  <defs>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcfce7"/>
+      <stop offset="1" stop-color="#bbf7d0"/>
+    </linearGradient>
+    <radialGradient id="vacuoleGrad" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#dbeafe"/>
+      <stop offset="1" stop-color="#93c5fd"/>
+    </radialGradient>
+    <radialGradient id="nucleusGrad" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ddd6fe"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </radialGradient>
+    <linearGradient id="chloroGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4ade80"/>
+      <stop offset="1" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="512" height="332" rx="24" fill="#fffdf2" stroke="#e9dfbd" stroke-width="3"/>
+
+  <!-- Cell wall -->
+  <rect x="104" y="40" width="312" height="250" rx="42" fill="url(#wallGrad)" stroke="#14532d" stroke-width="12"/>
+  <!-- Cell membrane + cytoplasm -->
+  <rect x="122" y="58" width="276" height="214" rx="32" fill="#f0fdf4" stroke="#22c55e" stroke-width="5"/>
+
+  <!-- Vacuole (C) -->
+  <ellipse cx="305" cy="168" rx="82" ry="66" fill="url(#vacuoleGrad)" stroke="#3b82f6" stroke-width="4"/>
+  <ellipse cx="278" cy="140" rx="22" ry="11" transform="rotate(-24 278 140)" fill="#ffffff" opacity="0.55"/>
+
+  <!-- Nucleus (D) -->
+  <circle cx="176" cy="232" r="35" fill="url(#nucleusGrad)" stroke="#6d28d9" stroke-width="4"/>
+  <circle cx="176" cy="232" r="11" fill="#6d28d9"/>
+  <path d="M186,248 C198,252 208,246 214,234" fill="none" stroke="#7c3aed" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Chloroplasts (A) -->
+  <g fill="url(#chloroGrad)" stroke="#166534" stroke-width="2">
+    <ellipse cx="182" cy="112" rx="22" ry="11" transform="rotate(-24 182 112)"/>
+    <ellipse cx="236" cy="96" rx="19" ry="10" transform="rotate(16 236 96)"/>
+    <ellipse cx="234" cy="252" rx="19" ry="10" transform="rotate(-14 234 252)"/>
+    <ellipse cx="384" cy="226" rx="18" ry="9.5" transform="rotate(28 384 226)"/>
+    <ellipse cx="380" cy="112" rx="17" ry="9" transform="rotate(-30 380 112)"/>
+    <ellipse cx="164" cy="174" rx="17" ry="9" transform="rotate(36 164 174)"/>
+  </g>
+  <!-- grana hints inside the target chloroplast -->
+  <g stroke="#bbf7d0" stroke-width="1.6" opacity="0.85" fill="none">
+    <path d="M170,116 L178,108 M178,117 L186,109 M186,118 L194,110"/>
+  </g>
+
+  <!-- Leader lines -->
+  <g stroke="#14532d" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M76,96 L156,110"/>
+    <path d="M70,186 L114,186"/>
+    <path d="M448,150 L388,164"/>
+    <path d="M74,262 L144,244"/>
+  </g>
+
+  <!-- Letter badges -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="800" text-anchor="middle">
+    <circle cx="58" cy="94" r="19" fill="#14532d"/>
+    <text x="58" y="101" fill="#ffffff">A</text>
+
+    <circle cx="52" cy="186" r="19" fill="#14532d"/>
+    <text x="52" y="193" fill="#ffffff">B</text>
+
+    <circle cx="466" cy="148" r="19" fill="#14532d"/>
+    <text x="466" y="155" fill="#ffffff">C</text>
+
+    <circle cx="56" cy="266" r="19" fill="#14532d"/>
+    <text x="56" y="273" fill="#ffffff">D</text>
+  </g>
+
+  <text x="260" y="322" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="12" fill="#737373">Plant cell - simplified diagram, not to scale</text>
+</svg>

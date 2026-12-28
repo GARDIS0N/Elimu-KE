@@ -1,0 +1,218 @@
+@import "tailwindcss";
+/* Scan every component and page under src/ (explicit so detection does not depend on cwd or VCS). */
+@source "../**/*.{ts,tsx}";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Brand scales (static) ---------- */
+@theme {
+  --color-forest-50: #f0f7f2;
+  --color-forest-100: #dcefe2;
+  --color-forest-200: #b9dfc7;
+  --color-forest-300: #8ecaa8;
+  --color-forest-400: #5aae83;
+  --color-forest-500: #2f8f5b;
+  --color-forest-600: #1f7345;
+  --color-forest-700: #14532d;
+  --color-forest-800: #0f3f23;
+  --color-forest-900: #0a2c19;
+  --color-forest-950: #051a0e;
+
+  --color-golden-50: #fefce8;
+  --color-golden-100: #fef9c3;
+  --color-golden-200: #fef08a;
+  --color-golden-300: #fde047;
+  --color-golden-400: #facc15;
+  --color-golden-500: #eab308;
+  --color-golden-600: #ca8a04;
+  --color-golden-700: #a16207;
+
+  --color-cream-50: #fffdf2;
+  --color-cream-100: #faf6e3;
+  --color-cream-200: #f3ecd0;
+  --color-cream-300: #e9dfbd;
+
+  --color-charcoal-50: #f6f6f6;
+  --color-charcoal-100: #e8e8e8;
+  --color-charcoal-200: #d4d4d4;
+  --color-charcoal-300: #a3a3a3;
+  --color-charcoal-400: #737373;
+  --color-charcoal-500: #525252;
+  --color-charcoal-600: #404040;
+  --color-charcoal-700: #2e2e2e;
+  --color-charcoal-800: #1f1f1f;
+  --color-charcoal-900: #171717;
+  --color-charcoal-950: #0a0a0a;
+}
+
+/* ---------- Semantic tokens (switch with .dark) ---------- */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-fredoka), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+}
+
+:root {
+  --bg: #fffdf2;
+  --surface: #ffffff;
+  --surface-2: #f6f3e6;
+  --fg: #171717;
+  --muted: #5c665f;
+  --line: #e6e0cb;
+  --ring: #2f8f5b;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0a100d;
+  --surface: #121a15;
+  --surface-2: #18221c;
+  --fg: #f2f6f3;
+  --muted: #9eb0a4;
+  --line: #243229;
+  --ring: #5aae83;
+  color-scheme: dark;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: #facc15;
+    color: #171717;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--line) 65%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--line) 65%, transparent) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+
+  .bg-dots {
+    background-image: radial-gradient(color-mix(in oklab, var(--foreground, #171717) 12%, transparent) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .skeleton-shine {
+    background: linear-gradient(90deg, var(--surface-2) 0%, var(--line) 50%, var(--surface-2) 100%);
+    background-size: 400px 100%;
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #171717 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

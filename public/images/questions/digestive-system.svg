@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 360" width="420" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Human digestive system diagram</title>
+  <desc id="desc">A simplified diagram of the human digestive system with four parts marked A, B, C and D.</desc>
+  <defs>
+    <linearGradient id="stomachGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdba74"/>
+      <stop offset="1" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="liverGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d97706"/>
+      <stop offset="1" stop-color="#92400e"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="412" height="352" rx="24" fill="#fffdf2" stroke="#e9dfbd" stroke-width="3"/>
+
+  <!-- Body silhouette hint -->
+  <path d="M118,98 C118,74 150,82 150,96 L148,318 L118,318 Z" fill="#fdf3e3" opacity="0.7"/>
+  <path d="M262,98 C262,82 292,72 292,96 L292,318 L262,318 Z" fill="#fdf3e3" opacity="0.7"/>
+
+  <!-- Head -->
+  <circle cx="205" cy="52" r="31" fill="#f7d9bd" stroke="#c99a72" stroke-width="3"/>
+  <!-- Mouth (A) -->
+  <ellipse cx="205" cy="70" rx="11" ry="4.5" fill="#7f1d1d"/>
+  <circle cx="205" cy="44" r="2.6" fill="#7c5a3a"/>
+  <circle cx="216" cy="44" r="2.6" fill="#7c5a3a"/>
+
+  <!-- Oesophagus -->
+  <path d="M205,74 C205,102 208,118 194,140" fill="none" stroke="#b91c1c" stroke-width="13" stroke-linecap="round"/>
+  <path d="M205,74 C205,102 208,118 194,140" fill="none" stroke="#fca5a5" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Liver (C) -->
+  <path d="M226,124 C262,114 300,128 302,160 C303,182 278,190 250,181 C228,174 216,152 226,124 Z" fill="url(#liverGrad)" stroke="#78350f" stroke-width="3"/>
+  <path d="M240,140 C258,134 276,136 290,146" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Gallbladder -->
+  <path d="M256,182 C250,192 254,202 264,202 C274,202 276,190 268,182 Z" fill="#65a30d" stroke="#3f6212" stroke-width="2"/>
+
+  <!-- Pancreas (behind stomach and intestines) -->
+  <ellipse cx="228" cy="214" rx="48" ry="11" transform="rotate(-10 228 214)" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+
+  <!-- Stomach (B) -->
+  <path d="M196,142 C160,134 130,158 136,196 C142,238 186,252 216,232 C236,218 238,196 224,184 C210,173 208,152 196,142 Z" fill="url(#stomachGrad)" stroke="#c2410c" stroke-width="3"/>
+  <path d="M162,160 C176,150 194,152 204,162" fill="none" stroke="#ffedd5" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <path d="M150,196 C160,214 180,224 198,220" fill="none" stroke="#ffedd5" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+
+  <!-- Large intestine (frame) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M146,236 C128,252 130,300 150,316 L260,322 C282,320 288,296 282,268 L274,236" stroke="#9a5b3c" stroke-width="22"/>
+    <path d="M146,236 C128,252 130,300 150,316 L260,322 C282,320 288,296 282,268 L274,236" stroke="#e6b08a" stroke-width="16"/>
+  </g>
+  <!-- Haustra marks -->
+  <g stroke="#b97b55" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8">
+    <path d="M133,272 L146,272 M134,294 L148,294 M160,314 L160,327 M192,316 L192,330 M224,318 L224,331 M256,318 L258,331 M281,296 L268,298 M282,266 L268,268"/>
+  </g>
+
+  <!-- Small intestine (D) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M216,236 C176,246 166,262 192,270 C222,278 240,258 252,272 C262,284 236,294 210,292 C184,290 176,304 200,310 C226,316 248,308 260,300" stroke="#9f1239" stroke-width="15"/>
+    <path d="M216,236 C176,246 166,262 192,270 C222,278 240,258 252,272 C262,284 236,294 210,292 C184,290 176,304 200,310 C226,316 248,308 260,300" stroke="#fb7185" stroke-width="10"/>
+  </g>
+
+  <!-- Rectum -->
+  <path d="M210,322 L210,344" fill="none" stroke="#9a5b3c" stroke-width="18" stroke-linecap="round"/>
+  <path d="M210,322 L210,344" fill="none" stroke="#e6b08a" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Leader lines -->
+  <g stroke="#14532d" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M80,64 L190,67"/>
+    <path d="M78,176 L134,180"/>
+    <path d="M338,136 L293,148"/>
+    <path d="M340,292 L256,288"/>
+  </g>
+
+  <!-- Letter badges -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="20" font-weight="800" text-anchor="middle">
+    <circle cx="62" cy="64" r="19" fill="#14532d"/>
+    <text x="62" y="71" fill="#ffffff">A</text>
+
+    <circle cx="60" cy="176" r="19" fill="#14532d"/>
+    <text x="60" y="183" fill="#ffffff">B</text>
+
+    <circle cx="356" cy="134" r="19" fill="#14532d"/>
+    <text x="356" y="141" fill="#ffffff">C</text>
+
+    <circle cx="358" cy="292" r="19" fill="#14532d"/>
+    <text x="358" y="299" fill="#ffffff">D</text>
+  </g>
+
+  <text x="210" y="355" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Arial, sans-serif" font-size="11" fill="#737373">Digestive system - simplified diagram, not to scale</text>
+</svg>

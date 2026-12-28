@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" width="360" height="200" role="img" aria-labelledby="title desc">
+  <title id="title">Apples to count</title>
+  <desc id="desc">A row of red apples on a light background for a counting question.</desc>
+  <defs>
+    <linearGradient id="appleRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f87171"/>
+      <stop offset="0.55" stop-color="#dc2626"/>
+      <stop offset="1" stop-color="#991b1b"/>
+    </linearGradient>
+    <linearGradient id="leafGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4ade80"/>
+      <stop offset="1" stop-color="#15803d"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="4" y="4" width="352" height="192" rx="24" fill="#fffdf2" stroke="#e9dfbd" stroke-width="3"/>
+
+  <!-- soft ground shadow -->
+  <ellipse cx="180" cy="168" rx="140" ry="12" fill="#f3ecd0"/>
+
+  <!-- Apple 1 -->
+  <g transform="translate(82 112)">
+    <path d="M0,-10 C-14,-34 -44,-26 -42,4 C-40,34 -16,46 0,38 C16,46 40,34 42,4 C44,-26 14,-34 0,-10 Z" fill="url(#appleRed)"/>
+    <path d="M0,-10 C0,-26 5,-38 12,-44" fill="none" stroke="#7c4a1e" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="24" cy="-38" rx="16" ry="8" transform="rotate(-24 24 -38)" fill="url(#leafGreen)"/>
+    <ellipse cx="-18" cy="-8" rx="8" ry="18" transform="rotate(24 -18 -8)" fill="#fecaca" opacity="0.55"/>
+  </g>
+
+  <!-- Apple 2 -->
+  <g transform="translate(180 104)">
+    <path d="M0,-10 C-14,-34 -44,-26 -42,4 C-40,34 -16,46 0,38 C16,46 40,34 42,4 C44,-26 14,-34 0,-10 Z" fill="url(#appleRed)"/>
+    <path d="M0,-10 C0,-26 4,-38 10,-46" fill="none" stroke="#7c4a1e" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="25" cy="-38" rx="17" ry="8.5" transform="rotate(-22 25 -38)" fill="url(#leafGreen)"/>
+    <ellipse cx="-18" cy="-8" rx="8" ry="18" transform="rotate(24 -18 -8)" fill="#fecaca" opacity="0.55"/>
+  </g>
+
+  <!-- Apple 3 -->
+  <g transform="translate(278 116)">
+    <path d="M0,-10 C-14,-34 -44,-26 -42,4 C-40,34 -16,46 0,38 C16,46 40,34 42,4 C44,-26 14,-34 0,-10 Z" fill="url(#appleRed)"/>
+    <path d="M0,-10 C0,-26 5,-36 12,-42" fill="none" stroke="#7c4a1e" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="25" cy="-36" rx="16" ry="8" transform="rotate(-24 25 -36)" fill="url(#leafGreen)"/>
+    <ellipse cx="-18" cy="-8" rx="8" ry="18" transform="rotate(24 -18 -8)" fill="#fecaca" opacity="0.55"/>
+  </g>
+</svg>

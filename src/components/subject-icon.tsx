@@ -1,0 +1,81 @@
+import {
+  Atom,
+  BookMarked,
+  BookOpen,
+  Briefcase,
+  Brush,
+  Calculator,
+  Car,
+  ChefHat,
+  Compass,
+  Dna,
+  Drama,
+  FileText,
+  FlaskConical,
+  Globe2,
+  GraduationCap,
+  Hammer,
+  HeartHandshake,
+  HeartPulse,
+  Landmark,
+  Languages,
+  Laptop,
+  Leaf,
+  Map,
+  Music,
+  Palette,
+  Sparkles,
+  Sprout,
+  TrendingUp,
+  Trophy,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
+
+const ICONS: Record<string, LucideIcon> = {
+  Atom,
+  BookMarked,
+  BookOpen,
+  Briefcase,
+  Brush,
+  Calculator,
+  Car,
+  ChefHat,
+  Compass,
+  Dna,
+  Drama,
+  FileText,
+  FlaskConical,
+  Globe2,
+  GraduationCap,
+  Hammer,
+  HeartHandshake,
+  HeartPulse,
+  Landmark,
+  Languages,
+  Laptop,
+  Leaf,
+  Map,
+  Music,
+  Palette,
+  Sparkles,
+  Sprout,
+  TrendingUp,
+  Trophy,
+  Wrench,
+  Zap,
+}
+
+export function SubjectIcon({
+  name,
+  className = 'h-5 w-5',
+  strokeWidth = 2,
+}: {
+  name: string
+  className?: string
+  strokeWidth?: number
+}) {
+  const Icon = ICONS[name] ?? Sparkles
+  return <Icon className={className} strokeWidth={strokeWidth} aria-hidden="true" />
+}

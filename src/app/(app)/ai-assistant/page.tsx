@@ -1,9 +1,10 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import {
   AlertTriangle,
+  ArrowRight,
   Bot,
   BookOpenCheck,
   BrainCircuit,
@@ -19,8 +20,10 @@ import {
 } from 'lucide-react'
 import { useApp } from '@/components/app-provider'
 import { PageHeader } from '@/components/page-header'
-import { Alert, Badge, Button, Card, buttonClass } from '@/components/ui'
-import { gradeName } from '@/lib/curriculum'
+import { Alert, Badge, Button, Card, Select, buttonClass } from '@/components/ui'
+import { findArea, gradeName } from '@/lib/curriculum'
+import { formatPercent, getWeakAreas } from '@/lib/engine'
+import { quizzesForArea } from '@/lib/quizzes'
 
 interface ChatMessage {
   id: string
@@ -40,20 +43,46 @@ const SUGGESTIONS = [
 ]
 
 type AiStatus = 'checking' | 'ready' | 'unconfigured' | 'unreachable'
+type TutorMode = 'explain' | 'worked_example' | 'revision_notes' | 'practice_questions' | 'weak_areas'
+
+const TUTOR_MODES: { id: TutorMode; label: string; promptPrefix: string }[] = [
+  { id: 'explain', label: 'Explain concept', promptPrefix: 'Explain this clearly step by step: ' },
+  { id: 'worked_example', label: 'Worked example', promptPrefix: 'Walk me through a worked example of ' },
+  { id: 'revision_notes', label: 'Revision notes', promptPrefix: 'Create short CBC revision notes on ' },
+  { id: 'practice_questions', label: 'Practice questions', promptPrefix: 'Give me 3 practice questions with hints on ' },
+  { id: 'weak_areas', label: 'Weak-area coach', promptPrefix: 'Help me improve in my weak learning area: ' },
+]
 
 export default function AiAssistantPage() {
-  const { user } = useApp()
+  const { user, areas, progress } = useApp()
   const [status, setStatus] = useState<AiStatus>('checking')
   const [statusMessage, setStatusMessage] = useState('')
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [selectedAreaId, setSelectedAreaId] = useState('')
+  const [selectedStrandId, setSelectedStrandId] = useState('')
+  const [mode, setMode] = useState<TutorMode>('explain')
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
+  const gradeId = user?.gradeId ?? 'g7'
   const grade = user?.gradeId ? gradeName(user.gradeId) : undefined
   const learnerName = user?.name.split(' ')[0] ?? 'there'
+
+  const gradeAreas = useMemo(() => areas.filter((area) => area.gradeId === gradeId), [areas, gradeId])
+  const selectedArea = gradeAreas.find((area) => area.id === selectedAreaId)
+  const selectedStrand = selectedArea?.strands.find((strand) => strand.id === selectedStrandId)
+  const weakAreas = useMemo(() => {
+    return getWeakAreas(progress.attempts)
+      .slice(0, 3)
+      .map((stat) => ({
+        stat,
+        area: findArea(areas, stat.areaId),
+        quiz: quizzesForArea(stat.areaId)[0],
+      }))
+  }, [areas, progress.attempts])
 
   useEffect(() => {
     let cancelled = false
@@ -115,7 +144,16 @@ export default function AiAssistantPage() {
       const response = await fetch('/api/ai-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: outgoing, ...(grade ? { gradeName: grade } : {}) }),
+        body: JSON.stringify({
+          messages: outgoing,
+          ...(grade ? { gradeName: grade } : {}),
+          ...(selectedArea ? { areaName: selectedArea.name } : {}),
+          ...(selectedStrand ? { strandTitle: selectedStrand.title } : {}),
+          mode,
+          ...(weakAreas.length > 0
+            ? { weakAreas: weakAreas.map((w) => w.area?.name ?? w.stat.areaId) }
+            : {}),
+        }),
       })
       const data = (await response.json().catch(() => ({}))) as {
         reply?: string
@@ -205,6 +243,66 @@ export default function AiAssistantPage() {
       <div className="grid gap-5 lg:grid-cols-[1fr_340px] lg:items-start">
         {/* Chat */}
         <Card className="flex min-h-[540px] flex-col overflow-hidden">
+          {/* Curriculum context & tutor mode bar */}
+          <div className="border-b border-line bg-surface-2/40 px-4 py-3 sm:px-6">
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="ai-area" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted">
+                  CBC Learning Area ({grade ?? 'Grade 7'})
+                </label>
+                <Select
+                  id="ai-area"
+                  value={selectedAreaId}
+                  onChange={(event) => {
+                    setSelectedAreaId(event.target.value)
+                    setSelectedStrandId('')
+                  }}
+                >
+                  <option value="">General (all learning areas)</option>
+                  {gradeAreas.map((area) => (
+                    <option key={area.id} value={area.id}>
+                      {area.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <label htmlFor="ai-strand" className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-muted">
+                  Strand (optional)
+                </label>
+                <Select
+                  id="ai-strand"
+                  value={selectedStrandId}
+                  disabled={!selectedArea}
+                  onChange={(event) => setSelectedStrandId(event.target.value)}
+                >
+                  <option value="">All strands</option>
+                  {(selectedArea?.strands ?? []).map((strand) => (
+                    <option key={strand.id} value={strand.id}>
+                      {strand.title}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5" role="group" aria-label="Tutor mode">
+              {TUTOR_MODES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setMode(item.id)}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    mode === item.id
+                      ? 'border-forest-600 bg-forest-700 text-white dark:border-forest-400 dark:bg-forest-500 dark:text-forest-950'
+                      : 'border-line bg-surface text-muted hover:border-forest-300 hover:text-fg'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-5 sm:px-6" aria-live="polite">
             {messages.length === 0 ? (
               <div className="mx-auto max-w-md py-6 text-center">
@@ -333,8 +431,46 @@ export default function AiAssistantPage() {
           </form>
         </Card>
 
-        {/* Side: safety + non-AI tools */}
+        {/* Side: safety + weak-area recommendations + non-AI tools */}
         <aside className="space-y-4">
+          {weakAreas.length > 0 ? (
+            <Card className="border-amber-200 bg-amber-50/60 p-5 dark:border-amber-800/60 dark:bg-amber-950/20">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">Personalized focus</p>
+              <h2 className="mt-1 font-display text-base font-semibold text-fg">Recommended revision areas</h2>
+              <p className="mt-1 text-xs text-muted">Based on your recent quiz accuracy, focus on these learning areas next:</p>
+              <ul className="mt-3 space-y-2">
+                {weakAreas.map(({ stat, area, quiz }) => (
+                  <li key={stat.areaId} className="rounded-xl border border-line bg-surface p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-bold text-fg">{area?.name ?? stat.areaId}</span>
+                      <Badge tone="warning">{formatPercent(stat.accuracy)}</Badge>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {status === 'ready' ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMode('weak_areas')
+                            if (area) setSelectedAreaId(area.id)
+                            void sendMessage(`Help me revise ${area?.name ?? stat.areaId}. I recently scored ${formatPercent(stat.accuracy)} — explain the key concepts simply and give me 2 practice questions.`)
+                          }}
+                          className={buttonClass('primary', 'sm', '!text-[11px]')}
+                        >
+                          Coach me with AI
+                        </button>
+                      ) : null}
+                      {quiz ? (
+                        <Link href={`/quizzes/${quiz.id}?revision=1`} className={buttonClass('secondary', 'sm', '!text-[11px]')}>
+                          Revision quiz <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                        </Link>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          ) : null}
+
           <Card className="p-5">
             <h2 className="flex items-center gap-2 font-display text-base font-semibold text-fg">
               <ShieldCheck className="h-5 w-5 text-forest-600 dark:text-forest-300" aria-hidden="true" /> Staying safe with AI

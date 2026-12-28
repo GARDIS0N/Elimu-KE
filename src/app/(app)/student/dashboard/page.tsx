@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Award,
   Bell,
+  Bookmark,
   BookOpen,
   CalendarDays,
   CheckCircle2,
@@ -13,6 +14,7 @@ import {
   Clock,
   Compass,
   Flame,
+  History,
   Megaphone,
   Play,
   Sparkles,
@@ -29,7 +31,7 @@ import { SubjectIcon } from '@/components/subject-icon'
 import { Alert, Badge, Card, EmptyState, ProgressBar, StatCard, buttonClass } from '@/components/ui'
 import { ACCENTS } from '@/lib/accents'
 import { BADGE_MAP } from '@/lib/badges'
-import { flattenArea, gradeName, levelFromXp } from '@/lib/curriculum'
+import { findFlatLesson, flattenArea, gradeName, levelFromXp } from '@/lib/curriculum'
 import { bestAttemptForQuiz, getWeakAreas, relativeTime, toDateKey } from '@/lib/engine'
 import { quizzesForArea } from '@/lib/quizzes'
 import { greeting } from '@/lib/utils'
@@ -94,6 +96,22 @@ function DashboardInner() {
   const recentBadges = useMemo(
     () => progress.badges.slice(-4).reverse().map((id) => BADGE_MAP[id]).filter(Boolean),
     [progress.badges],
+  )
+  const recentLessons = useMemo(
+    () =>
+      (progress.recentLessons ?? [])
+        .slice(0, 4)
+        .map((entry) => ({ entry, found: findFlatLesson(areas, entry.lessonId) }))
+        .filter((item): item is { entry: NonNullable<typeof item.entry>; found: NonNullable<typeof item.found> } => Boolean(item.found)),
+    [areas, progress.recentLessons],
+  )
+  const bookmarkedLessons = useMemo(
+    () =>
+      (progress.bookmarkedLessons ?? [])
+        .slice(0, 4)
+        .map((id) => findFlatLesson(areas, id))
+        .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+    [areas, progress.bookmarkedLessons],
   )
   const activeDays = progress.lastActiveDate === toDateKey()
 
@@ -258,6 +276,67 @@ function DashboardInner() {
 
       <div className="mt-5 grid gap-5 lg:grid-cols-[1.55fr_1fr] lg:items-start">
         <div className="space-y-5">
+          {/* Recently accessed & Bookmarked lessons */}
+          {(recentLessons.length > 0 || bookmarkedLessons.length > 0) ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Card className="p-5">
+                <h2 className="flex items-center gap-2 font-display text-base font-semibold tracking-tight text-fg">
+                  <History className="h-4.5 w-4.5 text-forest-600 dark:text-forest-300" aria-hidden="true" /> Recently opened lessons
+                </h2>
+                {recentLessons.length === 0 ? (
+                  <p className="mt-3 text-xs text-muted">Lessons you open in the Learning Hub will appear here for quick resuming.</p>
+                ) : (
+                  <ul className="mt-3 space-y-2">
+                    {recentLessons.map(({ entry, found }) => (
+                      <li key={entry.lessonId}>
+                        <Link
+                          href={`/learning-hub/${found.lesson.id}`}
+                          className="group flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/40 px-3 py-2 text-xs transition-colors hover:border-forest-300"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate font-bold text-fg">{found.lesson.title}</span>
+                            <span className="block truncate text-[11px] text-muted">
+                              {found.area.name} • {relativeTime(entry.visitedAt)}
+                            </span>
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+
+              <Card className="p-5">
+                <h2 className="flex items-center gap-2 font-display text-base font-semibold tracking-tight text-fg">
+                  <Bookmark className="h-4.5 w-4.5 text-golden-600 dark:text-golden-300" aria-hidden="true" /> Bookmarked lessons
+                </h2>
+                {bookmarkedLessons.length === 0 ? (
+                  <p className="mt-3 text-xs text-muted">Tap “Bookmark” on any lesson to save it here for revision.</p>
+                ) : (
+                  <ul className="mt-3 space-y-2">
+                    {bookmarkedLessons.map((found) => (
+                      <li key={found.lesson.id}>
+                        <Link
+                          href={`/learning-hub/${found.lesson.id}`}
+                          className="group flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-2/40 px-3 py-2 text-xs transition-colors hover:border-forest-300"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate font-bold text-fg">{found.lesson.title}</span>
+                            <span className="block truncate text-[11px] text-muted">
+                              {found.area.name} • {found.strand.title}
+                            </span>
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+            </div>
+          ) : null}
+
           {/* Assignments */}
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">

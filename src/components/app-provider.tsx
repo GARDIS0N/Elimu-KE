@@ -141,6 +141,8 @@ export function emptyProgress(): UserProgress {
     bestStreak: 0,
     lastActiveDate: null,
     completedLessons: [],
+    bookmarkedLessons: [],
+    recentLessons: [],
     attempts: [],
     badges: [],
     careerExplored: [],
@@ -150,7 +152,13 @@ export function emptyProgress(): UserProgress {
 }
 
 function normalizeProgress(value: Partial<UserProgress> | undefined): UserProgress {
-  return { ...emptyProgress(), ...(value ?? {}), resourceProgress: { ...(value?.resourceProgress ?? {}) } }
+  return {
+    ...emptyProgress(),
+    ...(value ?? {}),
+    bookmarkedLessons: Array.isArray(value?.bookmarkedLessons) ? [...value.bookmarkedLessons] : [],
+    recentLessons: Array.isArray(value?.recentLessons) ? [...value.recentLessons] : [],
+    resourceProgress: { ...(value?.resourceProgress ?? {}) },
+  }
 }
 
 function toProfile(user: StoredUser): UserProfile {
@@ -499,6 +507,8 @@ interface AppContextValue {
   updateProfile: (patch: { name?: string; school?: string; gradeId?: string }) => AuthResult
   // learning
   completeLesson: (lessonId: string, areaId: string) => { xpEarned: number; newBadges: string[]; alreadyDone: boolean }
+  toggleLessonBookmark: (lessonId: string) => void
+  recordLessonVisit: (lessonId: string, areaId: string) => void
   recordAttempt: (input: { quizId: string; answers: Record<string, AnswerValue | undefined>; isRevision?: boolean }) => { attempt: Attempt; newBadges: string[] } | null
   toggleBookmark: (resourceId: string) => void
   markResourceViewed: (resourceId: string) => void
@@ -955,6 +965,31 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ],
     }))
     return { xpEarned: RESOURCE_COMPLETE_XP, alreadyDone: false }
+  }, [commit])
+
+  const toggleLessonBookmark = useCallback((lessonId: string) => {
+    const uid = sessionRef.current
+    if (!uid) return
+    commit((current) => {
+      const previous = normalizeProgress(current.progress[uid])
+      const exists = previous.bookmarkedLessons.includes(lessonId)
+      const bookmarkedLessons = exists
+        ? previous.bookmarkedLessons.filter((id) => id !== lessonId)
+        : [lessonId, ...previous.bookmarkedLessons]
+      return { ...current, progress: { ...current.progress, [uid]: { ...previous, bookmarkedLessons } } }
+    })
+  }, [commit])
+
+  const recordLessonVisit = useCallback((lessonId: string, areaId: string) => {
+    const uid = sessionRef.current
+    if (!uid) return
+    commit((current) => {
+      const previous = normalizeProgress(current.progress[uid])
+      const now = new Date().toISOString()
+      const filtered = previous.recentLessons.filter((entry) => entry.lessonId !== lessonId)
+      const recentLessons = [{ lessonId, areaId, visitedAt: now }, ...filtered].slice(0, 12)
+      return { ...current, progress: { ...current.progress, [uid]: { ...previous, recentLessons } } }
+    })
   }, [commit])
 
   const exploreCareer = useCallback((careerId: string) => {
@@ -1808,6 +1843,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       logout,
       updateProfile,
       completeLesson,
+      toggleLessonBookmark,
+      recordLessonVisit,
       recordAttempt,
       toggleBookmark,
       markResourceViewed,
@@ -1846,7 +1883,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       ready, db, user, areas, progress, progressFor, getUser, theme, resolvedTheme, setTheme, toggleTheme,
-      login, register, demoLogin, logout, updateProfile, completeLesson, recordAttempt, toggleBookmark,
+      login, register, demoLogin, logout, updateProfile, completeLesson, toggleLessonBookmark, recordLessonVisit, recordAttempt, toggleBookmark,
       markResourceViewed, completeResource, exploreCareer, notifications, unreadCount, markNotificationRead,
       markAllNotificationsRead, myClasses, createClass, removeClass, addStudentToClass, removeStudentFromClass,
       createAssignment, deleteAssignment, submitResource, reviewResource, saveResource, reviewContent,

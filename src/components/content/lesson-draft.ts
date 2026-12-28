@@ -130,14 +130,17 @@ export function lessonContentFromDraft(draft: LessonDraft): LessonContent {
     .filter((question) => question.prompt.length > 0 && question.answer.length > 0)
 
   const quizQuestions: LessonQuizQuestion[] = draft.quizQuestions
-    .map((question) => ({
-      id: generateId('qz-'),
-      prompt: question.prompt.trim(),
-      options: question.options.map((option) => option.trim()),
-      correctIndex: Math.max(0, Math.min(3, question.correctIndex)),
-      explanation: question.explanation.trim(),
-    }))
-    .filter((question) => question.prompt.length > 0 && question.options.every((option) => option.length > 0))
+    .map((question) => {
+      const options = question.options.map((option) => option.trim()).filter(Boolean)
+      return {
+        id: generateId('qz-'),
+        prompt: question.prompt.trim(),
+        options,
+        correctIndex: Math.max(0, Math.min(Math.max(0, options.length - 1), question.correctIndex)),
+        explanation: question.explanation.trim(),
+      }
+    })
+    .filter((question) => question.prompt.length > 0 && question.options.length >= 2)
 
   return {
     introduction: draft.introduction.trim(),

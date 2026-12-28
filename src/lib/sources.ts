@@ -253,7 +253,16 @@ export function mergeSources(existing: ContentSource[] | undefined): ContentSour
   const merged: ContentSource[] = []
   for (const builtIn of BUILT_IN_SOURCES) {
     const stored = saved.find((source) => source.id === builtIn.id)
-    merged.push(stored ? { ...builtIn, ...stored, isBuiltIn: true, requirements: stored.requirements ?? builtIn.requirements } : { ...builtIn })
+    merged.push(
+      stored
+        ? {
+            ...stored,
+            ...builtIn,
+            isBuiltIn: true,
+            requirements: builtIn.requirements.length > 0 ? [...builtIn.requirements] : stored.requirements ?? [],
+          }
+        : { ...builtIn, requirements: [...builtIn.requirements] },
+    )
   }
   for (const custom of saved) {
     if (builtInIds.has(custom.id)) continue

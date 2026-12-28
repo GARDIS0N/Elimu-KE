@@ -11,6 +11,7 @@ import {
   Info,
   Link2,
   Megaphone,
+  Printer,
   ShieldCheck,
   Sparkles,
   Star,
@@ -181,18 +182,28 @@ function ParentDashboardInner() {
                     {child.school ? ` • ${child.school}` : ''}
                   </p>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="!text-rose-600 hover:!bg-rose-50 dark:!text-rose-300 dark:hover:!bg-rose-950/30"
-                  onClick={() => {
-                    unlinkChild(child.id)
-                    toast({ title: 'Learner unlinked', description: `${child.name}'s progress will no longer be shown here. You can link again at any time.`, tone: 'info' })
-                  }}
-                  leftIcon={<Unlink className="h-4 w-4" aria-hidden="true" />}
-                >
-                  Unlink
-                </Button>
+                <div className="flex flex-wrap items-center gap-2 print:hidden">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => window.print()}
+                    leftIcon={<Printer className="h-4 w-4" aria-hidden="true" />}
+                  >
+                    Print progress report
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="!text-rose-600 hover:!bg-rose-50 dark:!text-rose-300 dark:hover:!bg-rose-950/30"
+                    onClick={() => {
+                      unlinkChild(child.id)
+                      toast({ title: 'Learner unlinked', description: `${child.name}'s progress will no longer be shown here. You can link again at any time.`, tone: 'info' })
+                    }}
+                    leftIcon={<Unlink className="h-4 w-4" aria-hidden="true" />}
+                  >
+                    Unlink
+                  </Button>
+                </div>
               </Card>
 
               {/* Stats */}

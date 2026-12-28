@@ -31,6 +31,16 @@ export interface Lesson {
   durationMin: number
   summary: string
   keyPoints: string[]
+  /** CBC/CBE Specific Learning Outcomes (SLOs) aligned to KICD curriculum designs. */
+  specificLearningOutcomes?: string[]
+  /** Suggested learner-centred learning experiences (individual, pair, group, community). */
+  learningExperiences?: string[]
+  /** Formative competency assessment criteria (not exam marks alone). */
+  assessmentCriteria?: string[]
+  /** Guiding Key Inquiry Question (KIQ) used in CBC lesson delivery. */
+  keyInquiryQuestion?: string
+  /** Optional KICD curriculum design reference code/note (never invents official text). */
+  kicdReference?: string
   example?: { prompt: string; steps: string[] }
   tryIt?: { question: string; answer: string }
 }
@@ -190,12 +200,20 @@ export interface ResourceProgressEntry {
   xpEarned?: number
 }
 
+export interface RecentLessonEntry {
+  lessonId: string
+  areaId: string
+  visitedAt: string
+}
+
 export interface UserProgress {
   xp: number
   streakCount: number
   bestStreak: number
   lastActiveDate: string | null
   completedLessons: string[]
+  bookmarkedLessons: string[]
+  recentLessons: RecentLessonEntry[]
   attempts: Attempt[]
   badges: string[]
   careerExplored: string[]

@@ -377,7 +377,7 @@ export function parseTags(text: string): string[] {
   const seen = new Set<string>()
   const tags: string[] = []
   for (const part of text.split(/[,\n]+/)) {
-    const tag = part.replace(/^#+/, '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 32)
+    const tag = part.trim().replace(/^#+/, '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 32)
     if (tag && !seen.has(tag)) {
       seen.add(tag)
       tags.push(tag)
@@ -435,7 +435,7 @@ function cleanSections(value: unknown): LessonContent['sections'] {
     const heading = typeof raw.heading === 'string' ? raw.heading.trim() : ''
     const paragraphs = cleanStringArray(raw.paragraphs)
     const bullets = cleanStringArray(raw.bullets)
-    if (!heading && paragraphs.length === 0 && bullets.length === 0) continue
+    if (paragraphs.length === 0 && bullets.length === 0) continue
     sections.push({ heading: heading || 'Notes', paragraphs, ...(bullets.length > 0 ? { bullets } : {}) })
   }
   return sections
@@ -554,7 +554,7 @@ function cleanBody(value: unknown): LibraryResource['body'] {
     const heading = typeof raw.heading === 'string' ? raw.heading.trim() : ''
     const paragraphs = cleanStringArray(raw.paragraphs)
     const bullets = cleanStringArray(raw.bullets)
-    if (!heading && paragraphs.length === 0 && bullets.length === 0) continue
+    if (paragraphs.length === 0 && bullets.length === 0) continue
     body.push({ heading: heading || 'Notes', paragraphs, ...(bullets.length > 0 ? { bullets } : {}) })
   }
   return body
@@ -735,10 +735,10 @@ export function publishBlockReason(resource: LibraryResource): string | null {
   }
 
   if (resource.deliveryMode === 'link_out') {
-    if (!externalUrlOf(resource)) return 'Link-out resources need a valid http(s) link to the original source.'
     if (resource.body.length > 0 || resource.lesson || uploads.length > 0) {
       return 'Link-out resources must not store copied text, lessons or uploaded files. Remove the stored content or switch to “Host on Elimu KE” with a licence that permits hosting.'
     }
+    if (!externalUrlOf(resource)) return 'Link-out resources need a valid http(s) link to the original source.'
     return null
   }
 
@@ -859,13 +859,23 @@ export function resourceSearchText(resource: LibraryResource): string {
     resource.topicTitle ?? '',
     resource.author,
     resource.sourceName,
+    resource.aiModel ?? '',
     ...resource.tags,
     ...resource.objectives,
   ]
   const lesson = resource.lesson
   if (lesson) {
-    parts.push(lesson.introduction, lesson.summary, ...lesson.keyPoints)
+    parts.push(
+      lesson.introduction,
+      lesson.summary,
+      ...lesson.keyPoints,
+      ...lesson.realLifeApplications,
+      ...lesson.activities,
+    )
     for (const section of lesson.sections) parts.push(section.heading, ...section.paragraphs, ...(section.bullets ?? []))
+    for (const example of lesson.examples) parts.push(example.prompt, ...example.steps, example.answer ?? '')
+    for (const pq of lesson.practiceQuestions) parts.push(pq.prompt, pq.answer, pq.explanation ?? '')
+    for (const qz of lesson.quizQuestions) parts.push(qz.prompt, ...qz.options, qz.explanation)
   }
   for (const section of resource.body) parts.push(section.heading, ...section.paragraphs, ...(section.bullets ?? []))
   return parts.join(' ').toLowerCase()

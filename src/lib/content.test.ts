@@ -183,7 +183,7 @@ describe('normalizeResource', () => {
     expect(resource.author).toBe('Grace Njeri')
     expect(resource.publicationDate).toBe('2026-02-10')
     expect(resource.attachments).toEqual([])
-    expect(resource.sourceName).toBe('Elimu KE original resources')
+    expect(resource.sourceName).toBe('Elimu KE originals & educator submissions')
     expect(isPubliclyVisible(resource)).toBe(true)
   })
 
@@ -247,7 +247,7 @@ describe('normalizeResource', () => {
       resources: [],
       customAreas: [],
       customStrands: [],
-      sessions: [],
+      descending: [],
       sources: [],
     })
     expect(db.sources.length).toBe(builtInSources().length)
@@ -295,7 +295,7 @@ describe('publishBlockReason', () => {
     expect(publishBlockReason(makeResource({ title: 'abc' }))).toMatch(/title/i)
     expect(publishBlockReason(makeResource({ description: 'short' }))).toMatch(/description/i)
     expect(publishBlockReason(makeResource({ gradeIds: [] }))).toMatch(/grade/i)
-    expect(publishBlockReason(makeResource({ author: '' }))).toMatch(/author/i)
+    expect(publishBlockReason({ ...makeResource(), author: '' })).toMatch(/author/i)
     expect(publishBlockReason(makeResource({ body: [] }))).toMatch(/lesson text|uploaded media/i)
   })
 
@@ -471,12 +471,12 @@ describe('text helpers', () => {
   })
 
   it('searches across CMS metadata and lesson content', () => {
-    const resource = hostedLesson({ tags: ['fractions', 'grade 7'] })
+    const resource = hostedLesson({ tags: ['fractions', 'grade 7'], aiModel: 'gpt-4o-mini' })
     const haystack = resourceSearchText(resource)
     expect(haystack).toContain('equivalent fractions lesson')
     expect(haystack).toContain('fractions')
     expect(haystack).toContain('sharing a chapati')
-    expect(haystack).toContain('ai')
+    expect(haystack).toContain('gpt-4o-mini')
   })
 })
 
@@ -507,11 +507,11 @@ describe('lesson helpers', () => {
       objectives: [' Objective one ', '', 'Objective two'],
       sections: [{ heading: '', paragraphs: ['Only paragraph'] }, { heading: 'Empty', paragraphs: [], bullets: [] }],
       quizQuestions: [
-        { prompt: 'Q1?', options: ['A', 'B'], correctIndex: 9, explanation: '' },
-        { prompt: '', options: ['A'], correctIndex: 0 },
+        { id: '', prompt: 'Q1?', options: ['A', 'B'], correctIndex: 9, explanation: '' },
+        { id: '', prompt: '', options: ['A'], correctIndex: 0, explanation: '' },
       ],
-      practiceQuestions: [{ prompt: 'P1', answer: '' }],
-      examples: [{ prompt: 'E1', steps: ['Step 1'] }],
+      practiceQuestions: [{ id: '', prompt: 'P1', answer: '' }],
+      examples: [{ id: '', prompt: 'E1', steps: ['Step 1'] }],
     })
     expect(lesson.objectives).toEqual(['Objective one', 'Objective two'])
     expect(lesson.sections).toHaveLength(1)
@@ -562,7 +562,7 @@ describe('lesson helpers', () => {
       objectives: 'One\n- Two',
       sections: [{ key: 's', heading: ' Heading ', text: 'Para one.\n\n- Bullet' }],
       examples: [{ key: 'e', prompt: 'Prompt', steps: 'Step 1\nStep 2', answer: ' 42 ' }, { key: 'e2', prompt: '', steps: '', answer: '' }],
-      practiceQuestions: [{ key: 'p', prompt: 'Q', answer: 'A', explanation: '' }, { key: 'p2', prompt: 'No answer', answer: '' }],
+      practiceQuestions: [{ key: 'p', prompt: 'Q', answer: 'A', explanation: '' }, { key: 'p2', prompt: 'No answer', answer: '', explanation: '' }],
       quizQuestions: [
         { key: 'q', prompt: 'MCQ', options: ['A', 'B', 'C', ''], correctIndex: 1, explanation: ' Because ' },
         { key: 'q2', prompt: '', options: ['A', 'B', 'C', 'D'], correctIndex: 0, explanation: '' },
@@ -670,7 +670,7 @@ describe('contentStats', () => {
     expect(stats.awaitingDecision).toBe(2)
     expect(stats.linkOut).toBe(2)
     expect(stats.uploads).toBe(1)
-    expect(stats.bySource[BUILT_IN_SOURCE_IDS.educatorOriginals]).toBe(3)
+    expect(stats.bySource[BUILT_IN_SOURCE_IDS.educatorOriginals]).toBe(4)
     expect(stats.bySource[BUILT_IN_SOURCE_IDS.aiGenerated]).toBe(1)
     expect(stats.bySource[BUILT_IN_SOURCE_IDS.kicdDesigns]).toBe(2)
     expect(stats.byType.Lesson).toBe(2)

@@ -2,26 +2,29 @@
 
 import Link from 'next/link'
 import { useMemo, useState } from 'react'
-import { ArrowRight, CheckCircle2, ClipboardCheck, Clock, RefreshCw, Search, Sparkles, Target } from 'lucide-react'
+import { ArrowRight, CheckCircle2, ClipboardCheck, Clock, History, RefreshCw, Search, Sparkles, Target } from 'lucide-react'
 import { useApp } from '@/components/app-provider'
 import { PageHeader } from '@/components/page-header'
 import { SubjectIcon } from '@/components/subject-icon'
-import { Badge, Card, EmptyState, Input, ProgressBar, Select, buttonClass } from '@/components/ui'
+import { Badge, Card, EmptyState, Input, ProgressBar, Select, Tabs, buttonClass } from '@/components/ui'
 import { ACCENTS } from '@/lib/accents'
 import { GRADES, gradeName } from '@/lib/curriculum'
-import { bestAttemptForQuiz } from '@/lib/engine'
-import { QUIZZES } from '@/lib/quizzes'
+import { bandTone, bestAttemptForQuiz, competencyBand, relativeTime } from '@/lib/engine'
+import { QUIZZES, getQuizById } from '@/lib/quizzes'
 import { cn } from '@/lib/utils'
 
 export default function QuizzesPage() {
   const { user, progress } = useApp()
+  const [tab, setTab] = useState<'browse' | 'history'>('browse')
   const [gradeFilter, setGradeFilter] = useState<string>(user?.gradeId ?? 'all')
+  const [difficultyFilter, setDifficultyFilter] = useState<string>('all')
   const [query, setQuery] = useState('')
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return QUIZZES.filter((quiz) => {
       if (gradeFilter !== 'all' && quiz.gradeId !== gradeFilter) return false
+      if (difficultyFilter !== 'all' && quiz.difficulty !== difficultyFilter) return false
       if (q.length === 0) return true
       return (
         quiz.title.toLowerCase().includes(q) ||
@@ -29,7 +32,16 @@ export default function QuizzesPage() {
         quiz.difficulty.toLowerCase().includes(q)
       )
     })
-  }, [gradeFilter, query])
+  }, [gradeFilter, difficultyFilter, query])
+
+  const attemptHistory = useMemo(
+    () =>
+      progress.attempts
+        .slice()
+        .sort((a, b) => (a.completedAt < b.completedAt ? 1 : -1))
+        .map((attempt) => ({ attempt, quiz: getQuizById(attempt.quizId) })),
+    [progress.attempts],
+  )
 
   const attemptedCount = QUIZZES.filter((quiz) => bestAttemptForQuiz(progress.attempts, quiz.id)).length
   const myGradeQuizzes = QUIZZES.filter((quiz) => quiz.gradeId === user?.gradeId)
@@ -78,39 +90,112 @@ export default function QuizzesPage() {
         </Card>
       </div>
 
-      <Card className="mb-6 p-4 sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
-          <div>
-            <label htmlFor="quiz-grade" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
-              Show quizzes for
-            </label>
-            <Select id="quiz-grade" value={gradeFilter} onChange={(event) => setGradeFilter(event.target.value)}>
-              <option value="all">All grades</option>
-              {GRADES.filter((grade) => QUIZZES.some((quiz) => quiz.gradeId === grade.id)).map((grade) => (
-                <option key={grade.id} value={grade.id}>
-                  {grade.name} — {grade.longName}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div>
-            <label htmlFor="quiz-search" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
-              Search quizzes
-            </label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <Input
-                id="quiz-search"
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="e.g. fractions, algebra, cells, photosynthesis…"
-                className="pl-10"
-              />
+      <div className="mb-5">
+        <Tabs
+          value={tab}
+          onChange={(value) => setTab(value as 'browse' | 'history')}
+          ariaLabel="Quiz sections"
+          tabs={[
+            { id: 'browse', label: 'All quizzes', count: QUIZZES.length },
+            { id: 'history', label: 'My assessment history', count: attemptHistory.length },
+          ]}
+        />
+      </div>
+
+      {tab === 'history' ? (
+        attemptHistory.length === 0 ? (
+          <EmptyState
+            icon={<History className="h-6 w-6" />}
+            title="No quiz attempts yet"
+            description="Complete any quiz to see your score, CBC competency band, XP earned and revision history here."
+            action={
+              <button type="button" onClick={() => setTab('browse')} className={buttonClass('primary', 'md')}>
+                Browse quizzes
+              </button>
+            }
+          />
+        ) : (
+          <Card className="overflow-hidden">
+            <div className="border-b border-line px-5 py-4">
+              <h2 className="font-display text-base font-semibold text-fg">Recent assessment attempts</h2>
+              <p className="mt-0.5 text-xs text-muted">Competency bands emphasise mastery growth rather than examination marks alone.</p>
             </div>
-          </div>
-        </div>
-      </Card>
+            <ul className="divide-y divide-line">
+              {attemptHistory.map(({ attempt, quiz }) => {
+                const band = competencyBand(attempt.scorePct)
+                return (
+                  <li key={attempt.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="truncate text-sm font-bold text-fg">{quiz?.title ?? attempt.quizId}</p>
+                        {attempt.isRevision ? <Badge tone="golden">Revision</Badge> : null}
+                      </div>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {quiz ? `${gradeName(quiz.gradeId)} • ` : ''}
+                        {attempt.correct}/{attempt.total} correct • +{attempt.xpEarned} XP • {relativeTime(attempt.completedAt)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone={bandTone(band)}>{band}</Badge>
+                      <span className="font-display text-base font-bold text-fg">{attempt.scorePct}%</span>
+                      {quiz ? (
+                        <Link href={`/quizzes/${quiz.id}`} className={buttonClass('secondary', 'sm')}>
+                          Retake
+                        </Link>
+                      ) : null}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </Card>
+        )
+      ) : (
+        <>
+          <Card className="mb-6 p-4 sm:p-5">
+            <div className="grid gap-3 sm:grid-cols-[200px_180px_1fr]">
+              <div>
+                <label htmlFor="quiz-grade" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+                  Show quizzes for
+                </label>
+                <Select id="quiz-grade" value={gradeFilter} onChange={(event) => setGradeFilter(event.target.value)}>
+                  <option value="all">All grades (PP1–G12)</option>
+                  {GRADES.filter((grade) => QUIZZES.some((quiz) => quiz.gradeId === grade.id)).map((grade) => (
+                    <option key={grade.id} value={grade.id}>
+                      {grade.name} — {grade.longName}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div>
+                <label htmlFor="quiz-difficulty" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+                  Difficulty
+                </label>
+                <Select id="quiz-difficulty" value={difficultyFilter} onChange={(event) => setDifficultyFilter(event.target.value)}>
+                  <option value="all">All levels</option>
+                  <option value="Starter">Starter</option>
+                  <option value="Growing">Growing</option>
+                  <option value="Challenging">Challenging</option>
+                </Select>
+              </div>
+              <div>
+                <label htmlFor="quiz-search" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted">
+                  Search quizzes
+                </label>
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+                  <Input
+                    id="quiz-search"
+                    type="search"
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="e.g. fractions, algebra, cells, bonding, GDP…"
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+            </div>
+          </Card>
 
       {filtered.length === 0 ? (
         <EmptyState
@@ -126,6 +211,7 @@ export default function QuizzesPage() {
               type="button"
               onClick={() => {
                 setGradeFilter('all')
+                setDifficultyFilter('all')
                 setQuery('')
               }}
               className={buttonClass('secondary', 'md')}
@@ -186,6 +272,8 @@ export default function QuizzesPage() {
             )
           })}
         </div>
+      )}
+        </>
       )}
     </div>
   )

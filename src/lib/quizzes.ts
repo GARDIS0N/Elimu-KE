@@ -764,6 +764,481 @@ export const QUIZZES: Quiz[] = [
       },
     ],
   ),
+
+  /* ---------------- Pre-Primary: PP1 & PP2 ---------------- */
+
+  buildQuiz(
+    {
+      id: 'pp1-math-counting',
+      title: 'PP1 Counting and Shapes Play',
+      description: 'Count objects up to 10, compare groups and spot everyday shapes.',
+      areaId: 'pp1-math',
+      gradeId: 'pp1',
+      levelId: 'pre-primary',
+      accent: 'golden',
+      icon: 'Calculator',
+      difficulty: 'Starter',
+      estimatedMin: 4,
+    },
+    [
+      {
+        type: 'mcq',
+        prompt: 'Look at the picture. How many apples are there?',
+        imageUrl: '/images/questions/apples.svg',
+        imageAlt: 'Five red apples arranged in two rows',
+        options: ['3', '4', '5', '6'],
+        correctIndex: 2,
+        explanation: 'Count them one by one: 1, 2, 3, 4, 5 apples.',
+      },
+      {
+        type: 'true_false',
+        prompt: 'A ball is round like a circle.',
+        answer: true,
+        explanation: 'A circle is round with no corners, just like a ball or a plate.',
+      },
+      {
+        type: 'fill_blank',
+        prompt: 'What number comes after 4? 1, 2, 3, 4, ___',
+        accepted: ['5', 'five'],
+        explanation: 'When counting in order, 5 comes right after 4.',
+      },
+      {
+        type: 'matching',
+        prompt: 'Match each object to its shape.',
+        pairs: [
+          { left: 'Plate', right: 'Circle' },
+          { left: 'Window', right: 'Rectangle' },
+          { left: 'Samosa', right: 'Triangle' },
+        ],
+        explanation: 'A plate is round (circle), a window has four sides (rectangle), and a samosa has three sides (triangle).',
+      },
+    ],
+  ),
+
+  buildQuiz(
+    {
+      id: 'pp2-language-sounds',
+      title: 'PP2 Polite Words and Letter Sounds',
+      description: 'Practise polite greetings, daily routines and beginning letter sounds.',
+      areaId: 'pp2-language',
+      gradeId: 'pp2',
+      levelId: 'pre-primary',
+      accent: 'sky',
+      icon: 'BookOpen',
+      difficulty: 'Starter',
+      estimatedMin: 4,
+    },
+    [
+      {
+        type: 'mcq',
+        prompt: 'What polite word do we say when someone gives us a gift?',
+        options: ['Thank you', 'Go away', 'Later', 'Nothing'],
+        correctIndex: 0,
+        explanation: 'We say "Thank you" to show gratitude when someone helps us or gives us something.',
+      },
+      {
+        type: 'true_false',
+        prompt: 'The word "cat" starts with the same sound as "cup".',
+        answer: true,
+        explanation: 'Both "cat" and "cup" begin with the /k/ sound.',
+      },
+      {
+        type: 'fill_blank',
+        prompt: 'When we wake up in the morning, we say "Good ___".',
+        accepted: ['morning'],
+        explanation: 'We greet people with "Good morning" at the start of the day.',
+      },
+      {
+        type: 'drag_drop',
+        prompt: 'Sort each word into polite words or animals.',
+        bins: [
+          { id: 'polite', label: 'Polite words' },
+          { id: 'animals', label: 'Animals' },
+        ],
+        items: [
+          { id: 'p1', label: 'Please', binId: 'polite' },
+          { id: 'p2', label: 'Sorry', binId: 'polite' },
+          { id: 'a1', label: 'Goat', binId: 'animals' },
+          { id: 'a2', label: 'Hen', binId: 'animals' },
+        ],
+        explanation: '"Please" and "Sorry" are polite words; goat and hen are animals.',
+      },
+    ],
+  ),
+
+  /* ---------------- Lower Primary: Grade 2 & Grade 3 ---------------- */
+
+  buildQuiz(
+    {
+      id: 'g2-math-place-value',
+      title: 'Grade 2 Place Value and Addition',
+      description: 'Tens and ones, adding two-digit numbers and Kenyan shilling coins.',
+      areaId: 'g2-math',
+      gradeId: 'g2',
+      levelId: 'primary',
+      accent: 'forest',
+      icon: 'Calculator',
+      difficulty: 'Starter',
+      estimatedMin: 5,
+    },
+    [
+      {
+        type: 'mcq',
+        prompt: 'In the number 47, what is the value of the digit 4?',
+        options: ['4 ones', '40 (4 tens)', '400', '7 tens'],
+        correctIndex: 1,
+        explanation: 'In 47, the 4 is in the tens place, so it stands for 4 tens = 40.',
+      },
+      {
+        type: 'fill_blank',
+        prompt: '23 + 15 = ___',
+        accepted: ['38'],
+        explanation: 'Add the tens (20 + 10 = 30) and the ones (3 + 5 = 8): 30 + 8 = 38.',
+      },
+      {
+        type: 'true_false',
+        prompt: 'Two 10-shilling coins have the same value as one 20-shilling coin.',
+        answer: true,
+        explanation: '10 + 10 = 20 shillings.',
+      },
+      {
+        type: 'matching',
+        prompt: 'Match each number to its expanded form.',
+        pairs: [
+          { left: '34', right: '30 + 4' },
+          { left: '52', right: '50 + 2' },
+          { left: '89', right: '80 + 9' },
+        ],
+        explanation: 'Each two-digit number splits into its tens and ones.',
+      },
+    ],
+  ),
+
+  buildQuiz(
+    {
+      id: 'g3-environmental-care',
+      title: 'Grade 3 Weather, Soil and Water Care',
+      description: 'Keeping water clean, caring for soil and staying safe in different weather.',
+      areaId: 'g3-environmental',
+      gradeId: 'g3',
+      levelId: 'primary',
+      accent: 'teal',
+      icon: 'Leaf',
+      difficulty: 'Starter',
+      estimatedMin: 5,
+    },
+    [
+      {
+        type: 'mcq',
+        prompt: 'Which method makes drinking water safe by killing germs?',
+        options: ['Boiling the water', 'Leaving it uncovered', 'Adding soil', 'Storing it in a dirty cup'],
+        correctIndex: 0,
+        explanation: 'Boiling water kills harmful germs and makes it safe to drink.',
+      },
+      {
+        type: 'true_false',
+        prompt: 'Planting trees helps protect soil from being washed away by heavy rain.',
+        answer: true,
+        explanation: 'Tree roots hold the soil firmly together and reduce soil erosion.',
+      },
+      {
+        type: 'fill_blank',
+        prompt: 'The main source of natural light and warmth during the day is the ___.',
+        accepted: ['sun'],
+        explanation: 'The sun provides natural light and warmth for plants, animals and people.',
+      },
+      {
+        type: 'short_answer',
+        prompt: 'Give one way you can save water at home or school. Use the word tap or water.',
+        modelAnswer: 'Turn off the tap tightly after washing hands so water is not wasted.',
+        keywords: ['water'],
+        explanation: 'Turning off taps, fixing leaks and reusing rinsing water for plants all conserve water.',
+      },
+    ],
+  ),
+
+  /* ---------------- Upper Primary: Grade 6 ---------------- */
+
+  buildQuiz(
+    {
+      id: 'g6-math-percentages',
+      title: 'Grade 6 Decimals, Percentages and Area',
+      description: 'Convert between fractions, decimals and percentages and solve real-life problems.',
+      areaId: 'g6-math',
+      gradeId: 'g6',
+      levelId: 'primary',
+      accent: 'forest',
+      icon: 'Calculator',
+      difficulty: 'Growing',
+      estimatedMin: 7,
+    },
+    [
+      {
+        type: 'mcq',
+        prompt: 'What is 3/4 written as a percentage?',
+        options: ['25%', '50%', '75%', '80%'],
+        correctIndex: 2,
+        explanation: '3 ÷ 4 = 0.75, and 0.75 × 100 = 75%.',
+      },
+      {
+        type: 'fill_blank',
+        prompt: 'A rectangular shamba is 12 m long and 5 m wide. Its area is ___ m².',
+        accepted: ['60'],
+        explanation: 'Area of a rectangle = length × width = 12 × 5 = 60 m².',
+      },
+      {
+        type: 'true_false',
+        prompt: '0.2 is equal to 20%.',
+        answer: true,
+        explanation: '0.2 = 2/10 = 20/100 = 20%.',
+      },
+      {
+        type: 'matching',
+        prompt: 'Match each fraction to its equivalent percentage.',
+        pairs: [
+          { left: '1/2', right: '50%' },
+          { left: '1/4', right: '25%' },
+          { left: '1/5', right: '20%' },
+          { left: '1/10', right: '10%' },
+        ],
+        explanation: 'Multiply each fraction by 100% to convert it to a percentage.',
+      },
+      {
+        type: 'short_answer',
+        prompt: 'A pair of shoes costs KSh 1,000 and has a 10% discount. Explain how to find the new price using the word discount or 100.',
+        modelAnswer: '10% of 1,000 is 100, so subtract KSh 100 from 1,000 to get KSh 900.',
+        keywords: ['100'],
+        explanation: '10% of KSh 1,000 = KSh 100 discount, leaving KSh 900.',
+      },
+    ],
+  ),
+
+  /* ---------------- Junior School: Grade 8 & Grade 9 ---------------- */
+
+  buildQuiz(
+    {
+      id: 'g8-intscience-mixtures',
+      title: 'Grade 8 Mixtures, Acids and Bases',
+      description: 'Separate mixtures, identify acids and bases with indicators and understand pH.',
+      areaId: 'g8-intscience',
+      gradeId: 'g8',
+      levelId: 'junior',
+      accent: 'teal',
+      icon: 'FlaskConical',
+      difficulty: 'Growing',
+      estimatedMin: 7,
+    },
+    [
+      {
+        type: 'mcq',
+        prompt: 'Which separation method is best for separating sand mixed with water?',
+        options: ['Filtration', 'Magnetism', 'Sublimation', 'Chromatography'],
+        correctIndex: 0,
+        explanation: 'Sand is insoluble in water, so passing the mixture through filter paper traps the sand as residue.',
+      },
+      {
+        type: 'true_false',
+        prompt: 'Lemon juice turns blue litmus paper red because it is acidic.',
+        answer: true,
+        explanation: 'Acids such as citric acid in lemon juice turn blue litmus paper red.',
+      },
+      {
+        type: 'fill_blank',
+        prompt: 'Pure water has a neutral pH of ___.',
+        accepted: ['7', 'seven'],
+        explanation: 'On the pH scale (0–14), 7 is neutral, below 7 is acidic, and above 7 is basic/alkaline.',
+      },
+      {
+        type: 'drag_drop',
+        prompt: 'Sort each everyday substance as an acid or a base.',
+        bins: [
+          { id: 'acid', label: 'Acid' },
+          { id: 'base', label: 'Base / Alkaline' },
+        ],
+        items: [
+          { id: 'ac1', label: 'Vinegar', binId: 'acid' },
+          { id: 'ac2', label: 'Orange juice', binId: 'acid' },
+          { id: 'ba1', label: 'Baking soda solution', binId: 'base' },
+          { id: 'ba2', label: 'Soapy water', binId: 'base' },
+        ],
+        explanation: 'Vinegar and citrus juices are acidic; baking soda and soap solutions are basic.',
+      },
+      {
+        type: 'short_answer',
+        prompt: 'Why is a magnet useful for separating iron filings from sulphur powder? Use the word magnetic.',
+        modelAnswer: 'Iron is magnetic and is attracted to the magnet, while sulphur is non-magnetic and stays behind.',
+        keywords: ['magnetic'],
+        explanation: 'Iron is a magnetic material whereas sulphur is non-magnetic.',
+      },
+    ],
+  ),
+
+  buildQuiz(
+    {
+      id: 'g9-math-linear-geometry',
+      title: 'Grade 9 Linear Equations and Pythagoras',
+      description: 'Gradients, linear equations, right-angled triangles and statistical averages.',
+      areaId: 'g9-math',
+      gradeId: 'g9',
+      levelId: 'junior',
+      accent: 'forest',
+      icon: 'Calculator',
+      difficulty: 'Challenging',
+      estimatedMin: 8,
+    },
+    [
+      {
+        type: 'mcq',
+        prompt: 'A right-angled triangle has shorter sides 3 cm and 4 cm. What is the length of its hypotenuse?',
+        options: ['5 cm', '6 cm', '7 cm', '12 cm'],
+        correctIndex: 0,
+        explanation: 'By Pythagoras’ theorem: c² = 3² + 4² = 9 + 16 = 25, so c = 5 cm.',
+      },
+      {
+        type: 'fill_blank',
+        prompt: 'In the linear equation y = 3x + 2, the gradient (slope) is ___.',
+        accepted: ['3'],
+        explanation: 'In y = mx + c, m is the gradient (3) and c is the y-intercept (2).',
+      },
+      {
+        type: 'true_false',
+        prompt: 'The mean of the numbers 4, 6 and 8 is 6.',
+        answer: true,
+        explanation: '(4 + 6 + 8) ÷ 3 = 18 ÷ 3 = 6.',
+      },
+      {
+        type: 'matching',
+        prompt: 'Match each statistical measure to its definition.',
+        pairs: [
+          { left: 'Mean', right: 'Sum of values divided by count' },
+          { left: 'Median', right: 'Middle value when ordered' },
+          { left: 'Mode', right: 'Most frequent value' },
+          { left: 'Range', right: 'Highest minus lowest value' },
+        ],
+        explanation: 'Mean, median and mode are measures of central tendency; range measures spread.',
+      },
+      {
+        type: 'short_answer',
+        prompt: 'Solve 4x - 5 = 11 and explain your first step using the word add or 5.',
+        modelAnswer: 'First add 5 to both sides to get 4x = 16, then divide by 4 to get x = 4.',
+        keywords: ['4'],
+        explanation: '4x = 16 → x = 4.',
+      },
+    ],
+  ),
+
+  /* ---------------- Senior School: Grade 11 & Grade 12 ---------------- */
+
+  buildQuiz(
+    {
+      id: 'g11-chemistry-moles',
+      title: 'Grade 11 Chemical Bonding and Stoichiometry',
+      description: 'Ionic vs covalent bonding, balanced equations and mole calculations.',
+      areaId: 'g11-chemistry',
+      gradeId: 'g11',
+      levelId: 'senior',
+      accent: 'violet',
+      icon: 'FlaskConical',
+      difficulty: 'Challenging',
+      estimatedMin: 8,
+    },
+    [
+      {
+        type: 'mcq',
+        prompt: 'Which type of bond is formed when electrons are transferred from a metal to a non-metal?',
+        options: ['Ionic bond', 'Covalent bond', 'Metallic bond', 'Hydrogen bond'],
+        correctIndex: 0,
+        explanation: 'Ionic bonds form through electrostatic attraction between oppositely charged ions created by electron transfer.',
+      },
+      {
+        type: 'true_false',
+        prompt: 'In a balanced chemical equation, the total number of atoms of each element is the same on both sides.',
+        answer: true,
+        explanation: 'This follows the law of conservation of mass.',
+      },
+      {
+        type: 'fill_blank',
+        prompt: 'The relative molecular mass (Mr) of water (H₂O, where H = 1 and O = 16) is ___.',
+        accepted: ['18'],
+        explanation: 'Mr(H₂O) = (2 × 1) + 16 = 18.',
+      },
+      {
+        type: 'drag_drop',
+        prompt: 'Classify each substance by its primary bonding type.',
+        bins: [
+          { id: 'ionic', label: 'Ionic' },
+          { id: 'covalent', label: 'Covalent' },
+        ],
+        items: [
+          { id: 'b1', label: 'Sodium chloride (NaCl)', binId: 'ionic' },
+          { id: 'b2', label: 'Magnesium oxide (MgO)', binId: 'ionic' },
+          { id: 'b3', label: 'Water (H₂O)', binId: 'covalent' },
+          { id: 'b4', label: 'Carbon dioxide (CO₂)', binId: 'covalent' },
+        ],
+        explanation: 'Metal + non-metal compounds like NaCl and MgO are ionic; non-metal molecules like H₂O and CO₂ are covalent.',
+      },
+      {
+        type: 'short_answer',
+        prompt: 'Why do ionic compounds conduct electricity when molten or dissolved in water? Use the word ions.',
+        modelAnswer: 'When molten or in aqueous solution, the ions are free to move and carry electrical charge.',
+        keywords: ['ions'],
+        explanation: 'Mobile charged ions carry electric current in molten or aqueous ionic compounds.',
+      },
+    ],
+  ),
+
+  buildQuiz(
+    {
+      id: 'g12-economics-macro',
+      title: 'Grade 12 Macroeconomics and Kenyan Development',
+      description: 'GDP, inflation, fiscal vs monetary policy and East African trade.',
+      areaId: 'g12-economics',
+      gradeId: 'g12',
+      levelId: 'senior',
+      accent: 'forest',
+      icon: 'Globe2',
+      difficulty: 'Challenging',
+      estimatedMin: 8,
+    },
+    [
+      {
+        type: 'mcq',
+        prompt: 'Which institution is responsible for monetary policy and issuing currency in Kenya?',
+        options: ['Central Bank of Kenya (CBK)', 'Kenya Revenue Authority (KRA)', 'Nairobi Securities Exchange', 'Kenya Bureau of Standards'],
+        correctIndex: 0,
+        explanation: 'The Central Bank of Kenya formulates monetary policy, regulates commercial banks and issues Kenyan currency.',
+      },
+      {
+        type: 'true_false',
+        prompt: 'Inflation is a sustained general rise in the price level of goods and services over time.',
+        answer: true,
+        explanation: 'Inflation reduces the purchasing power of money as average prices increase.',
+      },
+      {
+        type: 'fill_blank',
+        prompt: 'The total monetary value of all final goods and services produced within a country in a year is called ___.',
+        accepted: ['GDP', 'gross domestic product'],
+        explanation: 'Gross Domestic Product (GDP) measures domestic economic output.',
+      },
+      {
+        type: 'matching',
+        prompt: 'Match each economic tool to its policy category.',
+        pairs: [
+          { left: 'Central Bank interest rate', right: 'Monetary policy' },
+          { left: 'Government taxation and budget', right: 'Fiscal policy' },
+          { left: 'EAC customs union', right: 'Regional trade integration' },
+        ],
+        explanation: 'Monetary policy is run by the central bank; fiscal policy uses government spending and taxation.',
+      },
+      {
+        type: 'short_answer',
+        prompt: 'State one way value addition in agriculture (such as processing coffee or tea locally) benefits Kenya’s economy. Use the word jobs or export.',
+        modelAnswer: 'Local processing creates jobs and increases export earnings compared to selling raw produce.',
+        keywords: ['jobs'],
+        explanation: 'Value addition builds agro-processing jobs, raises farmer incomes and increases foreign exchange earnings.',
+      },
+    ],
+  ),
 ]
 
 export const QUIZ_MAP: Record<string, Quiz> = Object.fromEntries(QUIZZES.map((quiz) => [quiz.id, quiz]))

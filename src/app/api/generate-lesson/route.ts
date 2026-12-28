@@ -111,9 +111,18 @@ function extractJsonObject(text: string): unknown {
   }
 }
 
+function generatorEnv() {
+  const apiKey = (process.env.OPENAI_API_KEY_FOR_GENERATOR || process.env.OPENAI_API_KEY || '').trim()
+  const model = (process.env.OPENAI_MODEL_FOR_GENERATOR || process.env.OPENAI_MODEL || 'gpt-4o-mini').trim()
+  const baseUrl = (process.env.OPENAI_BASE_URL_FOR_GENERATOR || process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1')
+    .trim()
+    .replace(/\/+$/, '')
+  return { apiKey, model, baseUrl }
+}
+
 export async function GET() {
-  const configured = Boolean(process.env.OPENAI_API_KEY?.trim())
-  const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini'
+  const { apiKey, model } = generatorEnv()
+  const configured = Boolean(apiKey)
   return NextResponse.json(
     { configured, provider: configured ? 'openai-compatible' : null, model: configured ? model : null },
     { headers: { 'Cache-Control': 'no-store' } },
@@ -138,13 +147,13 @@ export async function POST(request: Request) {
     )
   }
 
-  const apiKey = process.env.OPENAI_API_KEY?.trim()
+  const { apiKey, model, baseUrl } = generatorEnv()
   if (!apiKey) {
     return NextResponse.json(
       {
         error: 'AI_NOT_CONFIGURED',
         message:
-          'The AI Lesson Generator is not connected yet. An administrator needs to set OPENAI_API_KEY on the server. You can still write the lesson manually with the non-AI editor on this page.',
+          'The AI Lesson Generator is not connected yet. An administrator needs to set OPENAI_API_KEY_FOR_GENERATOR (or OPENAI_API_KEY) on the server. You can still write the lesson manually with the non-AI editor on this page.',
       },
       { status: 503 },
     )
@@ -158,8 +167,6 @@ export async function POST(request: Request) {
     )
   }
 
-  const baseUrl = (process.env.OPENAI_BASE_URL?.trim() || 'https://api.openai.com/v1').replace(/\/+$/, '')
-  const model = process.env.OPENAI_MODEL?.trim() || 'gpt-4o-mini'
   const input = parsed.data
 
   try {

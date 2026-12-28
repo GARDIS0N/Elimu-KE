@@ -16,7 +16,7 @@ import {
   getWeakAreas,
 } from './engine'
 import { BASE_AREAS, mergeAreas } from './curriculum'
-import { GRADES, flattenArea } from './curriculum-kit'
+import { GRADES, flattenArea, gradeBand } from './curriculum-kit'
 import { QUIZZES, getQuizById } from './quizzes'
 import type {
   AnswerValue,
@@ -39,6 +39,8 @@ function baseProgress(overrides: Partial<UserProgress> = {}): UserProgress {
     bestStreak: 0,
     lastActiveDate: null,
     completedLessons: [],
+    bookmarkedLessons: [],
+    recentLessons: [],
     attempts: [],
     badges: [],
     careerExplored: [],
@@ -513,5 +515,35 @@ describe('curriculum integrity', () => {
     const english = custom.find((area) => area.id === 'g7-english')
     expect(english?.strands.some((strand) => strand.id === 'g7-english-custom-s9')).toBe(true)
     expect(mergeAreas([], [])).toEqual(BASE_AREAS)
+  })
+
+  it('classifies all 14 grades into the right CBC grade band including PP2', () => {
+    expect(gradeBand('pp1')).toBe('pre-primary')
+    expect(gradeBand('pp2')).toBe('pre-primary')
+    expect(gradeBand('g1')).toBe('lower-primary')
+    expect(gradeBand('g3')).toBe('lower-primary')
+    expect(gradeBand('g4')).toBe('upper-primary')
+    expect(gradeBand('g6')).toBe('upper-primary')
+    expect(gradeBand('g7')).toBe('junior')
+    expect(gradeBand('g9')).toBe('junior')
+    expect(gradeBand('g10')).toBe('senior')
+    expect(gradeBand('g12')).toBe('senior')
+  })
+
+  it('provides seeded quizzes covering every grade from PP1 to Grade 12', () => {
+    for (const grade of GRADES) {
+      const gradeQuizzes = QUIZZES.filter((quiz) => quiz.gradeId === grade.id)
+      expect(gradeQuizzes.length, `${grade.name} should have at least one quiz`).toBeGreaterThan(0)
+    }
+  })
+
+  it('populates CBC specific learning outcomes, experiences and assessment criteria on lessons', () => {
+    const sampleLessons = BASE_AREAS.slice(0, 10).flatMap((area) => flattenArea(area))
+    expect(sampleLessons.length).toBeGreaterThan(0)
+    for (const { lesson } of sampleLessons) {
+      expect(lesson.specificLearningOutcomes?.length ?? 0).toBeGreaterThan(0)
+      expect(lesson.learningExperiences?.length ?? 0).toBeGreaterThan(0)
+      expect(lesson.assessmentCriteria?.length ?? 0).toBeGreaterThan(0)
+    }
   })
 })

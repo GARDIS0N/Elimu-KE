@@ -29,7 +29,7 @@ Other scripts:
 | Script | What it does |
 | --- | --- |
 | `npm run typecheck` | Strict TypeScript check (`tsc --noEmit`) |
-| `npm test` | 31 Vitest unit tests for scoring, XP, badges, curriculum and content integrity |
+| `npm test` | 67 Vitest unit tests for scoring, XP, badges, curriculum, CMS, licensing and AI lesson schema |
 | `npm run icons` | Regenerates PWA icons in `public/icons/` from `scripts/generate-icons.mjs` |
 
 No environment variables are required to run the demo. See [Configuration](#configuration).
@@ -60,7 +60,7 @@ All demo content (lessons, quizzes, library resources, careers, sample peers) is
 ### Learner
 - **Dashboard** — greeting, level/XP ring, daily streak, next lesson, assignments from class, weak-area prompt, class leaderboard, recent badges, announcements.
 - **Learning Hub** — browse the 14 grades, learning areas → strands → sub-strands → topics → lessons, read lessons and mark them complete (+20 XP).
-- **Quizzes** — 10 seeded quizzes across PP1–Grade 12 with instant feedback, explanations and competency bands. Supports all six question formats: multiple choice (including image-based), true/false, fill-in-the-blank, matching, short answer and tap/drag-and-drop sorting.
+- **Quizzes** — 19 seeded quizzes covering every grade from PP1 through Grade 12 with instant feedback, explanations, difficulty filtering, assessment history and competency bands. Supports all six question formats: multiple choice (including image-based), true/false, fill-in-the-blank, matching, short answer and tap/drag-and-drop sorting.
 - **Revision Centre** — "Revise My Weak Areas": accuracy per learning area, step-by-step revision plan and one-tap revision quizzes (`?revision=1`), plus lesson revisits.
 - **Achievements** — XP levels, 9 badges, streaks and a printable certificate.
 - **Leaderboard** — grade-level ranking (includes clearly labelled sample classmates).

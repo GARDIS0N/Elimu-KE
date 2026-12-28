@@ -98,7 +98,7 @@ export function gradeNumber(gradeId: string | undefined): number {
 
 export function gradeBand(gradeId: string): 'pre-primary' | 'lower-primary' | 'upper-primary' | 'junior' | 'senior' {
   const n = gradeNumber(gradeId)
-  if (n < 0) return 'pre-primary'
+  if (n <= 0) return 'pre-primary'
   if (n <= 3) return 'lower-primary'
   if (n <= 6) return 'upper-primary'
   if (n <= 9) return 'junior'
@@ -113,6 +113,11 @@ export interface LessonSpec {
   summary: string
   keyPoints: string[]
   durationMin?: number
+  specificLearningOutcomes?: string[]
+  learningExperiences?: string[]
+  assessmentCriteria?: string[]
+  keyInquiryQuestion?: string
+  kicdReference?: string
   example?: { prompt: string; steps: string[] }
   tryIt?: { question: string; answer: string }
 }
@@ -143,7 +148,17 @@ export function ls(
   objective: string,
   summary: string,
   keyPoints: string[],
-  extra: Pick<LessonSpec, 'durationMin' | 'example' | 'tryIt'> = {},
+  extra: Pick<
+    LessonSpec,
+    | 'durationMin'
+    | 'example'
+    | 'tryIt'
+    | 'specificLearningOutcomes'
+    | 'learningExperiences'
+    | 'assessmentCriteria'
+    | 'keyInquiryQuestion'
+    | 'kicdReference'
+  > = {},
 ): LessonSpec {
   return { title, objective, summary, keyPoints, ...extra }
 }
@@ -172,6 +187,33 @@ export function buildArea(gradeId: string, spec: SubjectSpec): LearningArea {
           summary: tp.summary,
           keyPoints: tp.keyPoints,
           durationMin: tp.durationMin ?? 15,
+          specificLearningOutcomes:
+            tp.specificLearningOutcomes && tp.specificLearningOutcomes.length > 0
+              ? tp.specificLearningOutcomes
+              : [
+                  `By the end of the lesson, the learner should be able to ${tp.objective.charAt(0).toLowerCase()}${tp.objective.slice(1)}`,
+                  ...tp.keyPoints.slice(0, 2).map((point) => `Demonstrate understanding of: ${point.charAt(0).toLowerCase()}${point.slice(1)}.`),
+                ],
+          learningExperiences:
+            tp.learningExperiences && tp.learningExperiences.length > 0
+              ? tp.learningExperiences
+              : [
+                  `Discuss everyday Kenyan examples related to "${tp.title}" in pairs or small groups.`,
+                  ...(tp.example ? ['Walk through the worked example step by step and explain each step to a classmate.'] : []),
+                  ...(tp.tryIt ? ['Attempt the "Try it yourself" task independently before checking the model answer.'] : []),
+                  'Summarise the key points in an exercise book or share one takeaway aloud.',
+                ],
+          assessmentCriteria:
+            tp.assessmentCriteria && tp.assessmentCriteria.length > 0
+              ? tp.assessmentCriteria
+              : [
+                  'Exceeding expectations: Accurately explains and applies the concept to new real-life situations independently.',
+                  'Meeting expectations: Correctly demonstrates the core learning outcome and key points with minimal guidance.',
+                  'Approaching expectations: Identifies basic ideas with prompts and benefits from guided practice.',
+                  'Below expectations: Needs step-by-step teacher or peer support to recall the foundational concept.',
+                ],
+          ...(tp.keyInquiryQuestion ? { keyInquiryQuestion: tp.keyInquiryQuestion } : {}),
+          ...(tp.kicdReference ? { kicdReference: tp.kicdReference } : {}),
           ...(tp.example ? { example: tp.example } : {}),
           ...(tp.tryIt ? { tryIt: tp.tryIt } : {}),
         }

@@ -87,6 +87,16 @@ import { BASE_RESOURCES } from '@/lib/library'
 import { QUIZZES, getQuizById } from '@/lib/quizzes'
 import { BADGES, BADGE_MAP, ROLE_HOME } from '@/lib/badges'
 import { BASE_AREAS, areaKey, flattenArea, getGrade, gradeName, gradeNumber, levelOfGrade, mergeAreas } from '@/lib/curriculum'
+import { isSupabaseConfigured } from '@/lib/supabase/config'
+import {
+  isLocalDemoEmail,
+  signInWithSupabase,
+  signOutFromSupabase,
+  signUpWithSupabase,
+  syncAttemptToSupabase,
+  syncProfileToSupabase,
+  syncProgressToSupabase,
+} from '@/lib/supabase/sync'
 
 /* ------------------------------ Constants & helpers ------------------------------ */
 
@@ -738,6 +748,42 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (emailInput: string, password: string): Promise<AuthResult> => {
     const email = emailInput.trim().toLowerCase()
     if (!email || !password) return { ok: false, error: 'Enter your email and password.' }
+
+    // Real non-demo accounts authenticate with Supabase when configured.
+    if (isSupabaseConfigured() && !isLocalDemoEmail(email)) {
+      const cloud = await signInWithSupabase(email, password)
+      if (cloud.ok && cloud.user) {
+        const cloudUser = cloud.user
+        const stored: StoredUser = {
+          ...cloudUser,
+          passwordHash: '!supabase-auth',
+          salt: '',
+        }
+        commit((current) => {
+          const exists = current.users.some((u) => u.id === stored.id || u.email.toLowerCase() === email)
+          const users = exists
+            ? current.users.map((u) => (u.id === stored.id || u.email.toLowerCase() === email ? { ...u, ...stored } : u))
+            : [...current.users, stored]
+          const mergedProgress = normalizeProgress({
+            ...current.progress[stored.id],
+            ...(cloud.progress ?? {}),
+          })
+          return {
+            ...current,
+            users,
+            progress: { ...current.progress, [stored.id]: mergedProgress },
+          }
+        })
+        setSession(stored.id)
+        return { ok: true, user: cloudUser }
+      }
+      // Fall through to local check only if the user exists locally (e.g., created offline earlier).
+      const localFound = dbRef.current.users.find((u) => u.email.toLowerCase() === email && !u.passwordHash.startsWith('!'))
+      if (!localFound) {
+        return { ok: false, error: cloud.error ?? 'Incorrect email or password.' }
+      }
+    }
+
     const found = dbRef.current.users.find((u) => u.email.toLowerCase() === email)
     if (!found || found.passwordHash.startsWith('!')) {
       return { ok: false, error: 'No account found with that email and password.' }
@@ -747,7 +793,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (hashed !== found.passwordHash) return { ok: false, error: 'Incorrect email or password.' }
     setSession(found.id)
     return { ok: true, user: toProfile(found) }
-  }, [setSession])
+  }, [commit, setSession])
 
   const register = useCallback(async (input: RegisterInput): Promise<AuthResult> => {
     const name = input.name.trim()
@@ -758,11 +804,44 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!/[A-Za-z]/.test(input.password) || !/\d/.test(input.password)) {
       return { ok: false, error: 'Password must include at least one letter and one number.' }
     }
-    if (dbRef.current.users.some((u) => u.email.toLowerCase() === email)) {
-      return { ok: false, error: 'An account with this email already exists. Try logging in.' }
-    }
     if (input.role === 'student' && !getGrade(input.gradeId)) {
       return { ok: false, error: 'Please select the learner\'s grade.' }
+    }
+
+    if (isSupabaseConfigured() && !isLocalDemoEmail(email)) {
+      const cloud = await signUpWithSupabase(input)
+      if (!cloud.ok || !cloud.user) {
+        return { ok: false, error: cloud.error ?? 'Could not create your account.' }
+      }
+      if (cloud.needsEmailVerification) {
+        return {
+          ok: false,
+          error: 'Account created in Supabase! Please check your email inbox to confirm your address, then log in.',
+        }
+      }
+      const cloudUser = cloud.user
+      const newUser: StoredUser = { ...cloudUser, passwordHash: '!supabase-auth', salt: '' }
+      commit((current) => ({
+        ...current,
+        users: [...current.users.filter((u) => u.id !== newUser.id && u.email.toLowerCase() !== email), newUser],
+        progress: { ...current.progress, [newUser.id]: emptyProgress() },
+        notifications: [
+          ...current.notifications,
+          notification(
+            newUser.id,
+            `Karibu, ${name.split(' ')[0]}!`,
+            'Your account is synced with Supabase cloud storage.',
+            'success',
+            ROLE_HOME[newUser.role],
+          ),
+        ],
+      }))
+      setSession(newUser.id)
+      return { ok: true, user: cloudUser }
+    }
+
+    if (dbRef.current.users.some((u) => u.email.toLowerCase() === email)) {
+      return { ok: false, error: 'An account with this email already exists. Try logging in.' }
     }
     const salt = randomSalt()
     const passwordHash = await hashPassword(input.password, salt)
@@ -807,7 +886,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return { ok: true, user: toProfile(found) }
   }, [setSession])
 
-  const logout = useCallback(() => setSession(null), [setSession])
+  const logout = useCallback(() => {
+    setSession(null)
+    void signOutFromSupabase()
+  }, [setSession])
 
   const updateProfile = useCallback((patch: { name?: string; school?: string; gradeId?: string }): AuthResult => {
     const uid = sessionRef.current
@@ -826,6 +908,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       }),
     }))
+    void syncProfileToSupabase(uid, patch)
     return { ok: true }
   }, [commit])
 
@@ -851,6 +934,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       progress: { ...dbNow.progress, [uid]: updated },
       notifications: [...dbNow.notifications, ...badgeNotifications(uid, earned)],
     }))
+    void syncProgressToSupabase(uid, updated)
     return { xpEarned: 20, newBadges: earned, alreadyDone: false }
   }, [commit])
 
@@ -885,6 +969,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       progress: { ...dbNow.progress, [uid]: updated },
       notifications: [...dbNow.notifications, ...badgeNotifications(uid, earned)],
     }))
+    void syncAttemptToSupabase(uid, attempt)
+    void syncProgressToSupabase(uid, updated)
     return { attempt, newBadges: earned }
   }, [commit])
 

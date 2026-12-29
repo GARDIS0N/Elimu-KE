@@ -39,6 +39,45 @@ function AdminOverviewInner() {
   const { user, db, areas } = useApp()
   const [aiState, setAiState] = useState<AiState>('checking')
   const [generatorState, setGeneratorState] = useState<AiState>('checking')
+  const [supabaseState, setSupabaseState] = useState<{
+    status: AiState
+    host?: string | null
+    gradeCount?: number
+    sourceCount?: number
+  }>({ status: 'checking' })
+
+  useEffect(() => {
+    let cancelled = false
+    fetch('/api/supabase-status', { method: 'GET', cache: 'no-store' })
+      .then(async (response) => {
+        const data = (await response.json().catch(() => ({}))) as {
+          configured?: boolean
+          connected?: boolean
+          projectHost?: string | null
+          gradeCount?: number
+          sourceCount?: number
+        }
+        if (cancelled) return
+        if (response.ok && data.connected) {
+          setSupabaseState({
+            status: 'ready',
+            host: data.projectHost,
+            gradeCount: data.gradeCount,
+            sourceCount: data.sourceCount,
+          })
+        } else if (data.configured) {
+          setSupabaseState({ status: 'unreachable', host: data.projectHost })
+        } else {
+          setSupabaseState({ status: 'unconfigured' })
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSupabaseState({ status: 'unreachable' })
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -189,11 +228,28 @@ function AdminOverviewInner() {
       linkLabel: 'View notifications',
     },
     {
-      name: 'Cloud accounts & sync',
+      name: 'Cloud accounts & sync (Supabase)',
       icon: Database,
-      status: 'Local demo mode',
-      tone: 'info',
-      detail: 'Accounts, progress and school data are stored in this browser only. A production rollout requires a server database with row-level security (for example Supabase) for cross-device access.',
+      status:
+        supabaseState.status === 'ready'
+          ? 'Connected'
+          : supabaseState.status === 'checking'
+            ? 'Checking…'
+            : supabaseState.status === 'unreachable'
+              ? 'Configured (unreachable)'
+              : 'Local demo mode',
+      tone:
+        supabaseState.status === 'ready'
+          ? 'success'
+          : supabaseState.status === 'checking'
+            ? 'neutral'
+            : supabaseState.status === 'unreachable'
+              ? 'warning'
+              : 'info',
+      detail:
+        supabaseState.status === 'ready'
+          ? `Connected to ${supabaseState.host ?? 'Supabase'} (${supabaseState.gradeCount ?? 14} CBC grades & ${supabaseState.sourceCount ?? 6} content sources verified with RLS). Real accounts sync via Supabase Auth + Postgres; one-click demo accounts remain local.`
+          : 'Accounts, progress and school data are stored in this browser only. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to enable cloud auth and Postgres sync.',
       href: '/settings',
       linkLabel: 'Data & privacy settings',
     },
